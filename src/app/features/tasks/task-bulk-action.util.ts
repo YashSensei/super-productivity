@@ -27,12 +27,20 @@ export const splitParentOnly = (
 
 /**
  * Done is applied per task (there is no parent→subtask cascade in the app).
- * Subtasks go first so the opt-in "mark parent done when all subtasks are
- * done" effect cannot double-dispatch, and the currently tracked task goes
- * last so auto-start-next-task cannot hop through the selection.
+ * Parents go first because the opt-in "mark parent done when all subtasks are
+ * done" effect skips a parent that is already done, so it cannot complete the
+ * parent a second time. The currently tracked task goes last so
+ * auto-start-next-task cannot hop through the selection, unless it is the
+ * parent of a selected subtask.
  */
 export const orderForMarkDone = (tasks: Task[], currentTaskId: string | null): Task[] => {
-  const rank = (t: Task): number => (t.id === currentTaskId ? 2 : t.parentId ? 0 : 1);
+  const parentIds = new Set(tasks.map((t) => t.parentId));
+  const rank = (t: Task): number => {
+    if (t.id === currentTaskId && !parentIds.has(t.id)) {
+      return 2;
+    }
+    return t.parentId ? 1 : 0;
+  };
   return [...tasks].sort((a, b) => rank(a) - rank(b));
 };
 

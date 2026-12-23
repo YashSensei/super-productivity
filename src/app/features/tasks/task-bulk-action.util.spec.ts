@@ -40,12 +40,25 @@ describe('task-bulk-action.util', () => {
   });
 
   describe('orderForMarkDone', () => {
-    it('puts subtasks first and the tracked task last', () => {
+    it('puts parents first and the tracked task last', () => {
       const ordered = orderForMarkDone(
-        [t('current'), t('p'), t('s', { parentId: 'p' })],
+        [t('current'), t('s', { parentId: 'p' }), t('p')],
         'current',
       );
-      expect(ordered.map((x) => x.id)).toEqual(['s', 'p', 'current']);
+      expect(ordered.map((x) => x.id)).toEqual(['p', 's', 'current']);
+    });
+
+    it('puts the parent before its subtasks when a subtask is tracked', () => {
+      const ordered = orderForMarkDone(
+        [t('s1', { parentId: 'p' }), t('s2', { parentId: 'p' }), t('p')],
+        's1',
+      );
+      expect(ordered.map((x) => x.id)).toEqual(['p', 's2', 's1']);
+    });
+
+    it('keeps a tracked parent before its selected subtasks', () => {
+      const ordered = orderForMarkDone([t('s', { parentId: 'p' }), t('p'), t('a')], 'p');
+      expect(ordered.map((x) => x.id)).toEqual(['p', 'a', 's']);
     });
 
     it('keeps relative order otherwise', () => {

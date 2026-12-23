@@ -192,7 +192,7 @@ describe('TaskBulkActionService', () => {
   });
 
   describe('markDone', () => {
-    it('marks every undone task individually, subtasks first and the tracked task last', async () => {
+    it('marks every undone task individually, parents first and the tracked task last', async () => {
       currentTaskId.set('tracked');
       select([
         t('tracked'),
@@ -204,8 +204,8 @@ describe('TaskBulkActionService', () => {
       await service.markDone();
 
       expect(taskService.setDone.calls.allArgs().map(([id]) => id)).toEqual([
-        'sub',
         'parent',
+        'sub',
         'tracked',
       ]);
       expect(snackService.open).toHaveBeenCalledWith(
